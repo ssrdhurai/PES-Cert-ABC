@@ -1,0 +1,24 @@
+databases:
+  - name: pes-postgres
+    plan: free
+    databaseName: pes_db
+    user: pes_user
+
+services:
+  - type: web
+    name: pes-backend-api
+    runtime: python
+    rootDir: backend
+    buildCommand: "./build.sh"
+    startCommand: "gunicorn pes_backend.wsgi:application --bind 0.0.0.0:$PORT"
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase:
+          name: pes-postgres
+          property: connectionString
+      - key: SECRET_KEY
+        generateValue: true
+      - key: DEBUG
+        value: "False"
+      - key: FRONTEND_URL
+        value: "https://your-netlify-site.netlify.app"

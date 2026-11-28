@@ -1,0 +1,158 @@
+PADHIORUGALLU EXAM SIMULATOR (PES) - EXTRACTION REPORT
+=================================================================
+Source PDF: raw_assets/PES.pdf (791 pages)
+Total Question Blocks Detected: 1781
+Successfully Parsed MCQs:       1768
+Malformed / Flagged Blocks:     13
+
+CATEGORY: PI (8 Subjects, 925 MCQs)
+-----------------------------------------------------------------
+  * Map Reading (13 chapters, 202 MCQs)
+      - Chapter MR-I: INTRODUCTION TO MAPS AND CONVENTIONAL SIGNS, SCALES & GRID SYSTEMS: 13
+      - Chapter MR-II: TOPOGRAPHICAL FORMS AND TECHNICAL TERMS: 17
+      - Chapter MR-III: CARDINAL POINTS AND TYPES OF NORTH: 15
+      - Chapter MR-IV: TYPES OF MAGNETIC COMPASS & ITS USES: 16
+      - Chapter MR-V: SERVICE PROTRACTOR & ITS USES: 15
+      - Chapter MR-VI: SETTING OF A MAP, METHODS OF FINDING OWN POSITION: 15
+      - Chapter MR-VII: RESECTION METHOD WITH COMPASS: 15
+      - Chapter MR-VIII: MAP TO GROUND AND GROUND TO MAP: 15
+      - Chapter MR-IX: NAVIGATION BY COMPASS: 15
+      - Chapter MR-XI: GLOBAL POSITIONING SYSTEM (GPS): 15
+      - Chapter MR-XII: GOOGLE MAPS AND OTHER APPLICATIONS: 15
+      - Chapter MR-XIII: INTRODUCTION TO SATELLITE IMAGERY: 10
+      - Supplementary Practice: Map Reading: 26
+  * Field Craft and Battle Craft (9 chapters, 152 MCQs)
+      - Chapter FCBC-I: INTRODUCTION TO FIELD CRAFT AND BATTLE CRAFT: 11
+      - Chapter FCBC-II: INDICATION OF LANDMARKS AND TARGET: 10
+      - Chapter FCBC-III: OBSERVATION, CAMOUFLAGE & CONCEALMENT: 9
+      - Chapter FCBC-IV: KNOTS, LASHINGS AND STRETCHERS: 12
+      - Chapter FCBC-V: FIELD SIGNALS: 10
+      - Chapter FCBC-VI: FIRE AND MOVE CAPSULE: 12
+      - Chapter FCBC-VII: SECTION FORMATIONS: 12
+      - Supplementary Practice: FCBC Level I: 34
+      - Supplementary Practice: FCBC Level Ii: 42
+  * Military Communication (3 chapters, 44 MCQs)
+      - Chapter MC-I: TYPES OF COMMUNICATION (LINE & RADIO COMMUNICATION): 14
+      - Chapter MC-II: BASICS OF RT PROCEDURE & PHONETIC ALPHABETS: 15
+      - Chapter MC-III: WIRELESS COMMUNICATION & LATEST TRENDS IN COMMUNICATION: 15
+  * Military Weapons and Equipment (6 chapters, 120 MCQs)
+      - Chapter MWE-I: ORGANISATION OF AN INFANTRY BATTALION AND ITS WEAPONS: 15
+      - Chapter MWE-II: MILITARY WEAPONS / EQUIPMENT: 20
+      - Chapter MWE-III: MODERN TRENDS IN WEAPON SYSTEMS & AMMUNITION: 25
+      - Supplementary Chapter MWE-I: ORGANISATION OF AN INFANTRY BATTALION AND ITS WEAPONS: 15
+      - Supplementary Chapter MWE-II: MILITARY WEAPONS / EQUIPMENT: 20
+      - Supplementary Chapter MWE-III: MODERN TRENDS IN WEAPON SYSTEMS & AMMUNITION: 25
+  * Weapon Training (6 chapters, 109 MCQs)
+      - Chapter WT-I: INTRODUCTION OF POINT 22 RIFLE: 14
+      - Chapter WT-II: HANDLING OF POINT 22 RIFLE: 15
+      - Chapter WT-III: FIRING OPERATION OF RIFLE: 15
+      - Chapter WT-IV: THEORY OF GROUPING & SHOT GROUP ANALYSIS: 15
+      - Chapter WT-V: RANGE PROCEDURE & SECURITY OF RANGE: 15
+      - Supplementary Practice: Weapon Training: 35
+  * Drones (10 chapters, 188 MCQs)
+      - Chapter D-I: EVOLUTION AND TYPES OF DRONES: 13
+      - Chapter D-II: BASIC PRINCIPLES OF FLIGHT: 15
+      - Chapter D-III: DGCA RULES ON DRONES: 20
+      - Chapter D-IV: APPLICATION OF DRONES: 15
+      - Chapter D-V: DRONE OPERATIONS: 25
+      - Drone SOP Bank: Part 1: Introduction to Drones, History & Types (Q1 – Q20): 20
+      - Drone SOP Bank: Part 2: Basic Components of Drones (Q21 – Q40): 20
+      - Drone SOP Bank: Part 3: Basic Principles of Flight & Aerodynamics (Q41 – Q55): 15
+      - Drone SOP Bank: Part 4: DGCA Rules, Digital Sky & Airspace Zones (Q56 – Q75): 20
+      - Drone SOP Bank: Part 5: Drone Assembly, Calibration & Safety Essentials (Q76 – Q100): 25
+  * Armed Forces (6 chapters, 90 MCQs)
+      - Chapter AF-I: Basic Organization of Armed Forces: 15
+      - Chapter AF-II: Badges of Ranks of Indian Armed Forces: 15
+      - Chapter AF-III: Honours and Awards of Indian Armed Forces: 15
+      - Chapter AF-IV: Central Armed Police Forces (CAPF) and State Police: 15
+      - Chapter AF-V: Role & Tasks of Combat Arms, Combat Support Arms and Services: 15
+      - Chapter AF-VI: Role and Task of CAPF and Police Forces: 15
+  * Obstacle Training (1 chapters, 20 MCQs)
+      - Chapter OT-I: Standard Obstacle Training — Assessment MCQs: 20
+
+CATEGORY: ANO (10 Subjects, 843 MCQs)
+-----------------------------------------------------------------
+  * NCC (3 chapters, 44 MCQs)
+      - Chapter NCC-I: WHAT NCC MEANS, AIMS, OBJECTIVES, ORGANISATION & ROLE IN NATION BUILDING: 15
+      - Chapter NCC-II: INCENTIVES TO NCC CADETS AND DUTIES & RESPONSIBILITIES: 14
+      - Chapter NCC-III: TRAINING CURRICULUM OF NCC: 15
+  * National Integration (2 chapters, 30 MCQs)
+      - Chapter NI-I: INTRODUCTION TO NATIONAL INTEGRATION, POSITIVES OF INDIAN DIVERSITY & ROLE OF NCC IN FOSTERING UNITY: 15
+      - Chapter NI-II: KEY ATTRIBUTES OF NATIONAL SECURITY, CHALLENGES TO NATIONAL SECURITY & CITIZEN CONTRIBUTION: 15
+  * Border and Coastal Areas (3 chapters, 42 MCQs)
+      - Chapter BCA-I: HISTORY, TOPOGRAPHY & DEMOGRAPHY OF BORDER AND COASTAL AREAS: 14
+      - Chapter BCA-II: SECURITY SET-UP IN BORDER/ COASTAL AREAS: 13
+      - Chapter BCA-III: SECURITY CHALLENGES & ROLE OF NCC CADETS IN BORDER/COASTAL AREA MANAGEMENT: 15
+  * Military History (9 chapters, 89 MCQs)
+      - Chapter MH-I: INDIA-PAKISTAN WAR, 1947-48: 10
+      - Chapter MH-II: INDIA-PAKISTAN WAR, 1965: 10
+      - Chapter MH-III: INDIA-PAKISTAN WAR, 1971: 10
+      - Chapter MH-IV: OP VIJAY (KARGIL), 1999: 10
+      - Chapter MH-V: OPERATION MEGHDOOT, OPERATION CACTUS & UN PEACEKEEPING: 17
+      - Chapter MH-VI: EXEMPLARY MILITARY OPERATIONS (DOGRAI, LONGEWALA, TRIDENT): 10
+      - Chapter MH-VII: PARAM VIR CHAKRA AWARDEES: 10
+      - Chapter MH-VIII: CONTRIBUTION OF INDIAN ARMED FORCES IN HADR: 10
+      - Supplementary Practice: Military History & HADR: 2
+  * SSCD (7 chapters, 125 MCQs)
+      - Chapter SSCD-I: NEED, AIM, OBJECTIVES & AGENCIES AND CONTRIBUTION OF YOUTH IN SOCIETY: 15
+      - Chapter SSCD-II: SSCD ACTIVITIES: 15
+      - Chapter SSCD-III: GENDER SENSITIVITY, CHILD PROTECTION, AND RTI & RTE: 15
+      - Chapter SSCD-IV: SOCIAL EVILS AND DRUG ABUSE: 15
+      - Chapter SSCD-V: FUNDAMENTAL RIGHTS AND DUTIES OF GOOD CITIZENS: 15
+      - Chapter SSCD-VI: ROAD, RAIL, AND AIR SAFETY: 15
+      - Supplementary Practice: SSCD: 35
+  * Environment and General Awareness (6 chapters, 119 MCQs)
+      - Chapter EA-I: ENVIRONMENTAL AWARENESS - IMPORTANCE OF CONSERVATION: 20
+      - Chapter EA-II: MANAGEMENT OF NATURAL RESOURCES (WATER, AIR, SOIL & ENERGY): 20
+      - Chapter EA-III: WASTE MANAGEMENT & RECYCLING: 19
+      - Chapter GA-I: SUSTAINABLE DEVELOPMENT GOALS (SDG): 20
+      - Chapter GA-II: ADVENTURE ACTIVITIES: 20
+      - Chapter GA-III: FINANCIAL LITERACY: 20
+  * Disaster Management (8 chapters, 147 MCQs)
+      - Chapter DM-I: TYPES OF DISASTER, RELIEF AGENCIES AND ROLE OF NCC CADETS: 15
+      - Chapter DM-II: DO’S AND DONT’S DURING DISASTERS: 15
+      - Chapter DM-III: DISASTER PREPAREDNESS RESPONSE STRUCTURES: 15
+      - Chapter DM-IV: SEARCH AND RESCUE TECHNIQUES – LOCATE & EXTRICATE: 13
+      - Chapter DM-V: MED TRIAGE, PRIORITISING AND CATEGORISING BASED ON ILLNESS AND INJURY: 13
+      - Chapter DM-VI: PSYCHOLOGICAL FIRST AID (PFA): 14
+      - Chapter DM-VII: ORGANISING SKILLS & INTRODUCTION TO COMMAND & CONTROL STRUCTURES: 14
+      - Supplementary Practice: Disaster Management: 48
+  * Living with Nature (2 chapters, 30 MCQs)
+      - Chapter LWN-I: PECULIARITIES OF DESERTS, MOUNTAINS AND JUNGLE TERRAIN: 15
+      - Chapter LWN-II: SURVIVAL IN DESERT, MOUNTAIN, JUNGLES, PRACTICAL SURVIVAL SKILLS AND ACCLIMATISATION: 15
+  * Physical and Mental Wellness (17 chapters, 185 MCQs)
+      - Chapter PMW-I: PHYSICAL FITNESS: 15
+      - Chapter PMW-II: IMPORTANCE OF HYGIENE AND SANITATION: 15
+      - Chapter PMW-III: INFECTIOUS DISEASES AND PREVENTION: 15
+      - Chapter PMW-IV: ESSENTIAL FIRST AID AND LIFE-THREATENING EMERGENCIES: 15
+      - Chapter PMW-V: TYPES AND TREATMENTS OF WOUNDS: 15
+      - Chapter PMW-VI: MENTAL WELLNESS: 15
+      - Chapter PMW-VII: STRESS MANAGEMENT: 15
+      - Chapter PMW-VIII: DIET AND NUTRITION: 15
+      - Chapter PMW-IX: YOGA: 15
+      - Supplementary Practice: Part 1: Physical Fitness Components & Parameter-Based Assessments (PBAs): 10
+      - Supplementary Practice: Part 2: Diet, Nutrition & Essential Nutrients: 8
+      - Supplementary Practice: Part 3: Personal, Oral & Camp Hygiene & Sanitation: 7
+      - Supplementary Practice: Part 4: Infectious Diseases, Pathogens & Vectors: 8
+      - Supplementary Practice: Part 5: Essential Vaccines & Disease Prevention: 4
+      - Supplementary Practice: Part 6: Life-Threatening Emergencies, First Aid & CPR: 7
+      - Supplementary Practice: Part 7: Wounds, Fractures & Musculoskeletal First Aid: 3
+      - Supplementary Practice: Part 8: Mental Wellness, Stress Relieving & Yoga Practices: 3
+  * Personality Development and Leadership (1 chapters, 32 MCQs)
+      - Supplementary Practice: Personality Development and Leadership (PDLS): 32
+
+FLAGGED / MALFORMED BLOCKS (FOR REVIEW):
+-----------------------------------------------------------------
+  [p.148] PI > Drones: Q2. What is a "Drone acknowledgement number"? The registration number issued for manned aircrafts The unique number issued by the digital sky platform for unman
+  [p.149] PI > Drones: Q4. To which unmanned aircraft systems do the Aircraft Rules, 1937 still apply? Drones used by private companies Unmanned aircraft systems with a maximum all-up
+  [p.397] ANO > Environment and General Awareness: Q11. What is the primary source of waste-to-energy plants in India? • 1. Organic waste • 2. Recyclable materials • 3. Plastic waste • 4. E-waste Correct Answer:
+  [p.563] PI > Field Craft and Battle Craft: Q11. "Half Right" in the Direction Method measures approximately how many degrees? (a) (b) (c) (d) Answer Key: (c) Explanation: Half Left/Right equals . ( is Sl
+  [p.586] PI > Map Reading: Q2. If the Representative Fraction (RF) of a map is , what actual distance on the ground does on the map represent? (a) (b) (c) (d) Answer Key: (c) Explanation:
+  [p.587] PI > Map Reading: Q7. On a scale map, what ground area is represented by a 6-figure Grid Reference (GR)? (a) (b) (c) (d) Answer Key: (b) Explanation: On a map, a 4-figure GR cove
+  [p.588] PI > Map Reading: Q12. What is the correct formula for calculating Gradient? (a) (b) (c) (d) Answer Key: (b) Explanation: Gradient is expressed as the fraction (Vertical Interval
+  [p.589] PI > Map Reading: Q13. What is the approximate formula to convert a slope angle in degrees into a Gradient fraction? (a) (b) (c) (d) Answer Key: (c) Explanation: As given in Chap
+  [p.589] PI > Map Reading: Q14. If the vertical rise (VI) between two points is and the horizontal distance (HE) is , what is the gradient expressed as a percentage? (a) (b) (c) (d) Answe
+  [p.589] PI > Map Reading: Q15. When comparing two gradient ratios— and —which ratio represents a STEEPER slope? (a) (b) (c) Both have the exact same steepness (d) Steepness cannot be det
+  [p.590] PI > Map Reading: Q18. If a compass has an EAST compass error of East, and the measured magnetic bearing of a temple is , what is the correct magnetic bearing? (a) (b) (c) (d) An
+  [p.590] PI > Map Reading: Q19. If a compass has a WEST compass error of West, and the observed magnetic bearing of a bridge is , what is the correct magnetic bearing? (a) (b) (c) (d) Ans
+  [p.592] PI > Map Reading: Q27. If the forward magnetic bearing from your position to a water tower is , what is the Back Bearing used to plot your position during Resection? (a) (b) (c) 
