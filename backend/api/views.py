@@ -424,6 +424,37 @@ def admin_cadet_progress(request):
     return Response({"scope": "ALL", "cadets": results, "institutes": institutes})
 
 
+@api_view(["POST"])
+def admin_clear_cadet_progress(request):
+    admin = get_authenticated_admin(request)
+    if not admin:
+        return Response({"error": "Admin authentication required."}, status=status.HTTP_401_UNAUTHORIZED)
+    if admin.role != "SUPER_ADMIN":
+        return Response(
+            {"error": "Only Super Admin can wipe all cadet progress data."},
+            status=status.HTTP_403_FORBIDDEN,
+        )
+
+    attempts_deleted, _ = CadetAttempt.objects.all().delete()
+    cadets_deleted, _ = Cadet.objects.all().delete()
+
+    AuditLog.objects.create(
+        actor=admin.username,
+        actor_role=admin.role,
+        action="CLEAR_CADET_PROGRESS",
+        target_id="all_cadets",
+        details=f"Wiped {cadets_deleted} cadet records and {attempts_deleted} attempt records",
+    )
+
+    return Response(
+        {
+            "message": "All cadet progress and dummy cadet records cleared.",
+            "cadetsDeleted": cadets_deleted,
+            "attemptsDeleted": attempts_deleted,
+        }
+    )
+
+
 @api_view(["GET"])
 def admin_export_progress_csv(request):
     admin = get_authenticated_admin(request)

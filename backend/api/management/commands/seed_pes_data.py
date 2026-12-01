@@ -72,24 +72,4 @@ class Command(BaseCommand):
                     token=secrets.token_hex(24),
                 )
         self.stdout.write(self.style.SUCCESS(f"Admin accounts ready: {AdminAccount.objects.count()}"))
-
-        # 3. Seed Demo Cadet Accounts
-        cadets = [
-            ("TS2026SDA1001", "Cdt. Arjun Reddy", "Kakatiya University, Warangal", "10 Telangana Bn NCC", "1234"),
-            ("TS2026SWA1002", "Cdt. Priya Sharma", "NIT Warangal", "10 Telangana Bn NCC", "5678"),
-        ]
-        for regt_no, name, institute_name, unit, pin in cadets:
-            cadet, created = Cadet.objects.get_or_create(
-                regt_no=regt_no,
-                defaults={
-                    "name": name,
-                    "institute_name": institute_name,
-                    "unit": unit,
-                    "pin_hash": make_password(pin),
-                    "token": secrets.token_hex(24),
-                },
-            )
-            if not created and cadet.institute_name == "10 Telangana Bn NCC":
-                cadet.institute_name = institute_name
-                cadet.save(update_fields=["institute_name"])
-        self.stdout.write(self.style.SUCCESS(f"Cadet accounts ready: {Cadet.objects.count()}"))
+        self.stdout.write(self.style.SUCCESS(f"Cadet accounts present: {Cadet.objects.count()}"))

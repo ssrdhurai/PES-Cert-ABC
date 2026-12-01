@@ -17,6 +17,7 @@ urlpatterns = [
     path("admin/login", views.admin_login),
     path("admin/settings/logo", views.update_center_logo),
     path("admin/progress", views.admin_cadet_progress),
+    path("admin/progress/clear", views.admin_clear_cadet_progress),
     path("admin/progress/export-csv", views.admin_export_progress_csv),
     path("admin/questions", views.admin_create_question),
     path("admin/questions/<str:question_code>", views.admin_modify_question),

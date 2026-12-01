@@ -568,6 +568,27 @@ export function AdminDashboard({
                   <Download className="w-3.5 h-3.5" />
                   Export Progress (CSV)
                 </button>
+                {isSuperAdmin && instituteGroups.length > 0 && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      if (
+                        !window.confirm(
+                          'Are you sure you want to permanently wipe ALL cadet accounts and practice progress data? This cannot be undone.'
+                        )
+                      ) {
+                        return;
+                      }
+                      void pesDataService
+                        .clearAllCadetProgress()
+                        .then(() => Promise.all([loadCadetProgress(), reloadAdminMeta()]));
+                    }}
+                    className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold border border-red-300 bg-red-50 text-red-700 hover:bg-red-100 cursor-pointer"
+                  >
+                    <Trash2 className="w-3.5 h-3.5" />
+                    Clear All Cadet Data
+                  </button>
+                )}
               </div>
             </div>
 

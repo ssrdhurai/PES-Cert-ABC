@@ -249,6 +249,16 @@ export const pesDataService = {
     URL.revokeObjectURL(url);
   },
 
+  async clearAllCadetProgress(): Promise<{
+    cadetsDeleted: number;
+    attemptsDeleted: number;
+  }> {
+    return apiFetch('/admin/progress/clear', {
+      method: 'POST',
+      token: this.getAdminToken(),
+    });
+  },
+
   async upsertQuestion(question: Question, isNew: boolean): Promise<Question> {
     if (isNew) {
       return apiFetch<Question>('/admin/questions', {
