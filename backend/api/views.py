@@ -388,19 +388,40 @@ def admin_cadet_progress(request):
         )
         if has_topic_filter and agg["overall"]["attempted"] == 0:
             continue
+        inst_name = (c.institute_name or "").strip() or "Unassigned Institute"
         results.append(
             {
                 "id": c.id,
                 "regtNo": c.regt_no,
                 "name": c.name,
-                "instituteName": c.institute_name,
+                "instituteName": inst_name,
                 "unit": c.unit,
                 "lastActive": c.last_active.isoformat(),
                 **agg,
             }
         )
 
-    return Response({"scope": "ALL", "cadets": results})
+    # Group by institute_name for accordion summaries
+    inst_map = defaultdict(list)
+    for row in results:
+        inst_map[row["instituteName"]].append(row)
+
+    institutes = []
+    for inst_name, members in sorted(inst_map.items(), key=lambda x: x[0].lower()):
+        comb_attempted = sum(m["overall"]["attempted"] for m in members)
+        comb_correct = sum(m["overall"]["correct"] for m in members)
+        institutes.append(
+            {
+                "instituteName": inst_name,
+                "totalCadets": len(members),
+                "attempted": comb_attempted,
+                "correct": comb_correct,
+                "accuracy": _calc_accuracy(comb_correct, comb_attempted),
+                "cadets": members,
+            }
+        )
+
+    return Response({"scope": "ALL", "cadets": results, "institutes": institutes})
 
 
 @api_view(["GET"])
@@ -491,10 +512,13 @@ def admin_create_question(request):
     admin = get_authenticated_admin(request)
     if not admin:
         return Response({"error": "Admin authentication required."}, status=status.HTTP_401_UNAUTHORIZED)
+    if admin.role != "SUPER_ADMIN":
+        return Response(
+            {"error": "Only Super Admin can add or modify questions."},
+            status=status.HTTP_403_FORBIDDEN,
+        )
 
     cat = request.data.get("category")
-    if admin.scope != "ALL" and cat != admin.scope:
-        return Response({"error": "Forbidden for your category scope."}, status=status.HTTP_403_FORBIDDEN)
 
     code = (request.data.get("id") or f"{cat}-CUSTOM-{int(timezone.now().timestamp())}").strip()
     q = Question.objects.create(
@@ -520,18 +544,20 @@ def admin_create_question(request):
     return Response(_serialize_question(q), status=status.HTTP_201_CREATED)
 
 
-@api_view(["PUT", "DELETE"])
+@api_view(["PUT", "PATCH", "DELETE"])
 def admin_modify_question(request, question_code):
     admin = get_authenticated_admin(request)
     if not admin:
         return Response({"error": "Admin authentication required."}, status=status.HTTP_401_UNAUTHORIZED)
+    if admin.role != "SUPER_ADMIN":
+        return Response(
+            {"error": "Only Super Admin can edit or delete questions."},
+            status=status.HTTP_403_FORBIDDEN,
+        )
 
     q = Question.objects.filter(question_code=question_code).first()
     if not q:
         return Response({"error": "Question not found."}, status=status.HTTP_404_NOT_FOUND)
-
-    if admin.scope != "ALL" and q.category != admin.scope:
-        return Response({"error": "Forbidden for your category scope."}, status=status.HTTP_403_FORBIDDEN)
 
     if request.method == "DELETE":
         AuditLog.objects.create(
@@ -600,13 +626,15 @@ def admin_resolve_report(request, report_id):
     admin = get_authenticated_admin(request)
     if not admin:
         return Response({"error": "Admin authentication required."}, status=status.HTTP_401_UNAUTHORIZED)
+    if admin.role != "SUPER_ADMIN":
+        return Response(
+            {"error": "Only Super Admin can resolve flagged questions."},
+            status=status.HTTP_403_FORBIDDEN,
+        )
 
     report = ErrorReport.objects.select_related("question").filter(id=report_id).first()
     if not report:
         return Response({"error": "Report not found."}, status=status.HTTP_404_NOT_FOUND)
-
-    if admin.scope != "ALL" and report.question.category != admin.scope:
-        return Response({"error": "Forbidden for your category scope."}, status=status.HTTP_403_FORBIDDEN)
 
     report.status = "RESOLVED"
     report.resolved_by = admin.username

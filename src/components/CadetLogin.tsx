@@ -2,6 +2,8 @@ import { useState } from 'react';
 import {
   BadgeCheck,
   Building2,
+  Eye,
+  EyeOff,
   GraduationCap,
   Lock,
   LogIn,
@@ -24,6 +26,7 @@ export function CadetLogin({ onSuccess, onNavigateAdmin }: CadetLoginProps) {
   const [instituteName, setInstituteName] = useState('');
   const [unit, setUnit] = useState('10 Telangana Bn NCC');
   const [pin, setPin] = useState('');
+  const [showPin, setShowPin] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -201,14 +204,22 @@ export function CadetLogin({ onSuccess, onNavigateAdmin }: CadetLoginProps) {
                 <Lock className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
                 <input
                   id="cadet-pin"
-                  type="password"
+                  type={showPin ? 'text' : 'password'}
                   required
                   minLength={4}
                   value={pin}
                   onChange={(e) => setPin(e.target.value)}
                   placeholder="Enter 4+ digit PIN"
-                  className="w-full pl-9 pr-3 py-2.5 text-sm bg-slate-50 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#1A237E] focus:bg-white"
+                  className="w-full pl-9 pr-10 py-2.5 text-sm bg-slate-50 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#1A237E] focus:bg-white"
                 />
+                <button
+                  type="button"
+                  onClick={() => setShowPin((v) => !v)}
+                  aria-label={showPin ? 'Hide password' : 'Show password'}
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 rounded text-slate-400 hover:text-slate-700 cursor-pointer"
+                >
+                  {showPin ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                </button>
               </div>
             </div>
 

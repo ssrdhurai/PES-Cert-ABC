@@ -7,6 +7,7 @@ import {
   CadetProgressData,
   CategoryType,
   ErrorReport,
+  InstituteProgressGroup,
   Question,
   ReportIssueType,
 } from '../types/simulator';
@@ -200,7 +201,11 @@ export const pesDataService = {
     category?: string;
     subject?: string;
     chapter?: string;
-  }): Promise<{ scope: 'ALL' | CategoryType; cadets: AdminCadetProgressRow[] }> {
+  }): Promise<{
+    scope: 'ALL' | CategoryType;
+    cadets: AdminCadetProgressRow[];
+    institutes: InstituteProgressGroup[];
+  }> {
     const params = new URLSearchParams();
     if (filters.search) params.set('search', filters.search);
     if (filters.institute && filters.institute !== 'ALL') params.set('institute', filters.institute);

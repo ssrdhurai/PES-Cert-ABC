@@ -52,6 +52,15 @@ export interface AdminCadetProgressRow {
   chapters: ChapterProgress[];
 }
 
+export interface InstituteProgressGroup {
+  instituteName: string;
+  totalCadets: number;
+  attempted: number;
+  correct: number;
+  accuracy: number;
+  cadets: AdminCadetProgressRow[];
+}
+
 export interface AdminUser {
   id: string;
   username: string;

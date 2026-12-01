@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ArrowLeft, Lock, ShieldCheck, User } from 'lucide-react';
+import { ArrowLeft, Eye, EyeOff, Lock, ShieldCheck, User } from 'lucide-react';
 import { pesDataService } from '../../services/pesDataService';
 import { AuthSession } from '../../types/simulator';
 
@@ -11,6 +11,7 @@ interface AdminLoginProps {
 export function AdminLogin({ onSuccess, onNavigateHome }: AdminLoginProps) {
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   const [loading, setLoading] = useState(false);
@@ -91,13 +92,21 @@ export function AdminLogin({ onSuccess, onNavigateHome }: AdminLoginProps) {
                   <Lock className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
                   <input
                     id="admin-password"
-                    type="password"
+                    type={showPassword ? 'text' : 'password'}
                     required
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     placeholder="Enter password"
-                    className="w-full pl-9 pr-3 py-2.5 text-sm bg-slate-50 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#1A237E] focus:bg-white"
+                    className="w-full pl-9 pr-10 py-2.5 text-sm bg-slate-50 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#1A237E] focus:bg-white"
                   />
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword((v) => !v)}
+                    aria-label={showPassword ? 'Hide password' : 'Show password'}
+                    className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 rounded text-slate-400 hover:text-slate-700 cursor-pointer"
+                  >
+                    {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                  </button>
                 </div>
               </div>
 

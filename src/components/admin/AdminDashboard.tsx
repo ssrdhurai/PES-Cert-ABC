@@ -4,6 +4,7 @@ import {
   Award,
   BarChart3,
   BookOpen,
+  Building2,
   CheckCircle2,
   ChevronDown,
   ChevronRight,
@@ -25,12 +26,12 @@ import {
 } from 'lucide-react';
 import { pesDataService } from '../../services/pesDataService';
 import {
-  AdminCadetProgressRow,
   AdminUser,
   AuditLogEntry,
   AuthSession,
   CategoryType,
   ErrorReport,
+  InstituteProgressGroup,
   Question,
 } from '../../types/simulator';
 import { McqEditorModal } from './McqEditorModal';
@@ -68,8 +69,9 @@ export function AdminDashboard({
   const [admins, setAdmins] = useState<AdminUser[]>([]);
   const [auditLogs, setAuditLogs] = useState<AuditLogEntry[]>([]);
 
-  // Cadet Progress tab state
-  const [cadetRows, setCadetRows] = useState<AdminCadetProgressRow[]>([]);
+  // Cadet Progress tab state (grouped by Institute)
+  const [instituteGroups, setInstituteGroups] = useState<InstituteProgressGroup[]>([]);
+  const [expandedInstitutes, setExpandedInstitutes] = useState<Record<string, boolean>>({});
   const [progressLoading, setProgressLoading] = useState(false);
   const [progressSearch, setProgressSearch] = useState('');
   const [progressCat, setProgressCat] = useState<'ALL' | CategoryType>('ALL');
@@ -129,7 +131,13 @@ export function AdminDashboard({
         subject: progressSubj,
         chapter: progressChap,
       });
-      setCadetRows(res.cadets);
+      const groups = res.institutes ?? [];
+      setInstituteGroups(groups);
+      // Auto-expand first institute if none expanded yet
+      setExpandedInstitutes((prev) => {
+        if (Object.keys(prev).length > 0 || groups.length === 0) return prev;
+        return { [groups[0].instituteName]: true };
+      });
     } catch {
       // Non-fatal
     } finally {
@@ -563,140 +571,199 @@ export function AdminDashboard({
               </div>
             </div>
 
-            <div className="bg-white border border-[#E5DFD3] rounded-xl overflow-hidden">
-              {cadetRows.length === 0 ? (
-                <div className="p-8 text-center text-sm text-slate-500">
-                  No cadet progress records match the current filter.
-                </div>
-              ) : (
-                <div className="overflow-x-auto">
-                  <table className="w-full text-left text-xs sm:text-sm">
-                    <thead className="bg-slate-50 border-b border-slate-200 text-slate-600">
-                      <tr>
-                        <th className="px-4 py-3 font-semibold w-8"></th>
-                        <th className="px-4 py-3 font-semibold">Cadet Name</th>
-                        <th className="px-4 py-3 font-semibold">Regt No.</th>
-                        <th className="px-4 py-3 font-semibold">Institute Name</th>
-                        <th className="px-4 py-3 font-semibold text-right">Attempted</th>
-                        <th className="px-4 py-3 font-semibold text-right">Correct</th>
-                        <th className="px-4 py-3 font-semibold text-right">Accuracy %</th>
-                        <th className="px-4 py-3 font-semibold text-right">Last Practiced</th>
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y divide-slate-100">
-                      {cadetRows.map((c) => {
-                        const isExpanded = expandedCadetId === c.id;
-                        return (
-                          <Fragment key={c.id}>
-                            <tr
-                              onClick={() => setExpandedCadetId(isExpanded ? null : c.id)}
-                              className="hover:bg-slate-50/80 cursor-pointer"
-                            >
-                              <td className="px-4 py-3 text-slate-400">
-                                {isExpanded ? (
-                                  <ChevronDown className="w-4 h-4" />
-                                ) : (
-                                  <ChevronRight className="w-4 h-4" />
-                                )}
-                              </td>
-                              <td className="px-4 py-3 font-semibold text-slate-900">
-                                {c.name}
-                                <div className="text-[11px] font-normal text-slate-500">{c.unit}</div>
-                              </td>
-                              <td className="px-4 py-3 font-mono-nums font-bold text-slate-700">
-                                {c.regtNo}
-                              </td>
-                              <td className="px-4 py-3 text-slate-700 font-medium">
-                                {c.instituteName}
-                              </td>
-                              <td className="px-4 py-3 text-right font-mono-nums">
-                                {c.overall.attempted}
-                              </td>
-                              <td className="px-4 py-3 text-right font-mono-nums text-green-700 font-semibold">
-                                {c.overall.correct}
-                              </td>
-                              <td className="px-4 py-3 text-right">
-                                <span
-                                  className={`inline-block px-2 py-0.5 rounded-md text-xs font-bold font-mono-nums border ${accuracyBadge(
-                                    c.overall.attempted,
-                                    c.overall.accuracy
-                                  )}`}
-                                >
-                                  {c.overall.accuracy.toFixed(c.overall.attempted === 0 ? 0 : 1)}%
-                                </span>
-                              </td>
-                              <td className="px-4 py-3 text-right text-xs text-slate-500 font-mono-nums">
-                                {new Date(c.lastActive).toLocaleString()}
-                              </td>
-                            </tr>
-                            {isExpanded && (
-                              <tr key={`${c.id}-detail`} className="bg-slate-50/70">
-                                <td colSpan={8} className="px-6 py-4 space-y-4">
-                                  {c.overall.attempted === 0 ? (
-                                    <p className="text-xs text-slate-500">
-                                      No attempts recorded yet for this cadet in {session.scope} scope.
-                                    </p>
-                                  ) : (
-                                    <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-                                      {/* Subject-wise */}
-                                      <div className="bg-white border border-slate-200 rounded-lg overflow-hidden">
-                                        <div className="px-3 py-2 bg-slate-100 text-xs font-bold text-slate-700">
-                                          Subject-wise Breakdown
-                                        </div>
-                                        <div className="divide-y divide-slate-100 text-xs">
-                                          {c.subjects.map((s) => (
-                                            <div
-                                              key={`${s.category}-${s.subject}`}
-                                              className="px-3 py-2 flex items-center justify-between gap-2"
-                                            >
-                                              <span>
-                                                <strong className="text-slate-700">{s.category}</strong> •{' '}
-                                                {s.subject}
-                                              </span>
-                                              <span className="font-mono-nums">
-                                                {s.correct}/{s.attempted} (
-                                                <strong>{s.accuracy.toFixed(1)}%</strong>)
-                                              </span>
-                                            </div>
-                                          ))}
-                                        </div>
-                                      </div>
+            {/* Institute-Wise Grouped Progress */}
+            {instituteGroups.length === 0 ? (
+              <div className="bg-white border border-[#E5DFD3] rounded-xl p-8 text-center text-sm text-slate-500">
+                No cadet progress records match the current filter.
+              </div>
+            ) : (
+              <div className="space-y-3.5">
+                {instituteGroups.map((group) => {
+                  const isInstExpanded = Boolean(expandedInstitutes[group.instituteName]);
+                  return (
+                    <div
+                      key={group.instituteName}
+                      className="bg-white border border-[#E5DFD3] rounded-xl overflow-hidden shadow-xs"
+                    >
+                      {/* Institute Accordion Header */}
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setExpandedInstitutes((prev) => ({
+                            ...prev,
+                            [group.instituteName]: !prev[group.instituteName],
+                          }))
+                        }
+                        className="w-full px-4 py-3.5 bg-slate-50/80 hover:bg-slate-100/80 flex flex-wrap items-center justify-between gap-3 text-left transition-colors cursor-pointer"
+                      >
+                        <div className="flex items-center gap-2.5 min-w-0">
+                          {isInstExpanded ? (
+                            <ChevronDown className="w-4 h-4 text-slate-500 shrink-0" />
+                          ) : (
+                            <ChevronRight className="w-4 h-4 text-slate-500 shrink-0" />
+                          )}
+                          <Building2 className="w-4 h-4 text-[#1A237E] shrink-0" />
+                          <span className="text-sm sm:text-base font-bold text-slate-900 truncate">
+                            {group.instituteName}
+                          </span>
+                          <span className="px-2 py-0.5 rounded-full text-[11px] font-bold bg-indigo-50 text-[#1A237E] border border-indigo-200 shrink-0">
+                            {group.totalCadets} Cadet{group.totalCadets === 1 ? '' : 's'}
+                          </span>
+                        </div>
 
-                                      {/* Chapter-wise */}
-                                      <div className="bg-white border border-slate-200 rounded-lg overflow-hidden">
-                                        <div className="px-3 py-2 bg-slate-100 text-xs font-bold text-slate-700">
-                                          Chapter-wise Breakdown
-                                        </div>
-                                        <div className="divide-y divide-slate-100 text-xs max-h-60 overflow-y-auto">
-                                          {c.chapters.map((ch) => (
-                                            <div
-                                              key={`${ch.category}-${ch.subject}-${ch.chapter}`}
-                                              className="px-3 py-2 flex items-center justify-between gap-2"
-                                            >
-                                              <span className="truncate" title={ch.chapter}>
-                                                {ch.chapter}
-                                              </span>
-                                              <span className="font-mono-nums shrink-0">
-                                                {ch.correct}/{ch.attempted} (
-                                                <strong>{ch.accuracy.toFixed(1)}%</strong>)
-                                              </span>
-                                            </div>
-                                          ))}
-                                        </div>
-                                      </div>
-                                    </div>
-                                  )}
-                                </td>
+                        <div className="flex flex-wrap items-center gap-3 text-xs font-mono-nums">
+                          <span className="text-slate-600">
+                            Attempted: <strong className="text-slate-900">{group.attempted}</strong>
+                          </span>
+                          <span className="text-green-700">
+                            Correct: <strong>{group.correct}</strong>
+                          </span>
+                          <span
+                            className={`px-2.5 py-0.5 rounded-md font-bold border ${accuracyBadge(
+                              group.attempted,
+                              group.accuracy
+                            )}`}
+                          >
+                            Avg Accuracy: {group.accuracy.toFixed(group.attempted === 0 ? 0 : 1)}%
+                          </span>
+                        </div>
+                      </button>
+
+                      {/* Cadets inside this Institute */}
+                      {isInstExpanded && (
+                        <div className="overflow-x-auto border-t border-slate-200">
+                          <table className="w-full text-left text-xs sm:text-sm">
+                            <thead className="bg-slate-50/60 border-b border-slate-200 text-slate-600">
+                              <tr>
+                                <th className="px-4 py-2.5 font-semibold w-8"></th>
+                                <th className="px-4 py-2.5 font-semibold">Cadet Name</th>
+                                <th className="px-4 py-2.5 font-semibold">Regt No.</th>
+                                <th className="px-4 py-2.5 font-semibold text-right">Attempted</th>
+                                <th className="px-4 py-2.5 font-semibold text-right">Correct</th>
+                                <th className="px-4 py-2.5 font-semibold text-right">Accuracy %</th>
+                                <th className="px-4 py-2.5 font-semibold text-right">Last Practiced</th>
                               </tr>
-                            )}
-                          </Fragment>
-                        );
-                      })}
-                    </tbody>
-                  </table>
-                </div>
-              )}
-            </div>
+                            </thead>
+                            <tbody className="divide-y divide-slate-100">
+                              {group.cadets.map((c) => {
+                                const isExpanded = expandedCadetId === c.id;
+                                return (
+                                  <Fragment key={c.id}>
+                                    <tr
+                                      onClick={() => setExpandedCadetId(isExpanded ? null : c.id)}
+                                      className="hover:bg-slate-50/80 cursor-pointer"
+                                    >
+                                      <td className="px-4 py-3 text-slate-400">
+                                        {isExpanded ? (
+                                          <ChevronDown className="w-4 h-4" />
+                                        ) : (
+                                          <ChevronRight className="w-4 h-4" />
+                                        )}
+                                      </td>
+                                      <td className="px-4 py-3 font-semibold text-slate-900">
+                                        {c.name}
+                                        <div className="text-[11px] font-normal text-slate-500">
+                                          {c.unit}
+                                        </div>
+                                      </td>
+                                      <td className="px-4 py-3 font-mono-nums font-bold text-slate-700">
+                                        {c.regtNo}
+                                      </td>
+                                      <td className="px-4 py-3 text-right font-mono-nums">
+                                        {c.overall.attempted}
+                                      </td>
+                                      <td className="px-4 py-3 text-right font-mono-nums text-green-700 font-semibold">
+                                        {c.overall.correct}
+                                      </td>
+                                      <td className="px-4 py-3 text-right">
+                                        <span
+                                          className={`inline-block px-2 py-0.5 rounded-md text-xs font-bold font-mono-nums border ${accuracyBadge(
+                                            c.overall.attempted,
+                                            c.overall.accuracy
+                                          )}`}
+                                        >
+                                          {c.overall.accuracy.toFixed(
+                                            c.overall.attempted === 0 ? 0 : 1
+                                          )}
+                                          %
+                                        </span>
+                                      </td>
+                                      <td className="px-4 py-3 text-right text-xs text-slate-500 font-mono-nums">
+                                        {new Date(c.lastActive).toLocaleString()}
+                                      </td>
+                                    </tr>
+                                    {isExpanded && (
+                                      <tr key={`${c.id}-detail`} className="bg-slate-50/70">
+                                        <td colSpan={7} className="px-6 py-4 space-y-4">
+                                          {c.overall.attempted === 0 ? (
+                                            <p className="text-xs text-slate-500">
+                                              No attempts recorded yet for this cadet.
+                                            </p>
+                                          ) : (
+                                            <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                                              <div className="bg-white border border-slate-200 rounded-lg overflow-hidden">
+                                                <div className="px-3 py-2 bg-slate-100 text-xs font-bold text-slate-700">
+                                                  Subject-wise Breakdown (PI &amp; ANO)
+                                                </div>
+                                                <div className="divide-y divide-slate-100 text-xs">
+                                                  {c.subjects.map((s) => (
+                                                    <div
+                                                      key={`${s.category}-${s.subject}`}
+                                                      className="px-3 py-2 flex items-center justify-between gap-2"
+                                                    >
+                                                      <span>
+                                                        <strong className="text-slate-700">
+                                                          {s.category}
+                                                        </strong>{' '}
+                                                        • {s.subject}
+                                                      </span>
+                                                      <span className="font-mono-nums">
+                                                        {s.correct}/{s.attempted} (
+                                                        <strong>{s.accuracy.toFixed(1)}%</strong>)
+                                                      </span>
+                                                    </div>
+                                                  ))}
+                                                </div>
+                                              </div>
+
+                                              <div className="bg-white border border-slate-200 rounded-lg overflow-hidden">
+                                                <div className="px-3 py-2 bg-slate-100 text-xs font-bold text-slate-700">
+                                                  Chapter-wise Breakdown
+                                                </div>
+                                                <div className="divide-y divide-slate-100 text-xs max-h-60 overflow-y-auto">
+                                                  {c.chapters.map((ch) => (
+                                                    <div
+                                                      key={`${ch.category}-${ch.subject}-${ch.chapter}`}
+                                                      className="px-3 py-2 flex items-center justify-between gap-2"
+                                                    >
+                                                      <span className="truncate" title={ch.chapter}>
+                                                        {ch.chapter}
+                                                      </span>
+                                                      <span className="font-mono-nums shrink-0">
+                                                        {ch.correct}/{ch.attempted} (
+                                                        <strong>{ch.accuracy.toFixed(1)}%</strong>)
+                                                      </span>
+                                                    </div>
+                                                  ))}
+                                                </div>
+                                              </div>
+                                            </div>
+                                          )}
+                                        </td>
+                                      </tr>
+                                    )}
+                                  </Fragment>
+                                );
+                              })}
+                            </tbody>
+                          </table>
+                        </div>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+            )}
           </div>
         )}
 
@@ -746,18 +813,24 @@ export function AdminDashboard({
                 </div>
               </div>
 
-              <button
-                type="button"
-                onClick={() => {
-                  setEditingQuestion(undefined);
-                  setResolvingReportId(null);
-                  setIsEditorOpen(true);
-                }}
-                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-sm font-semibold bg-[#1A237E] text-white hover:bg-indigo-950 cursor-pointer"
-              >
-                <Plus className="w-4 h-4" />
-                Add MCQ
-              </button>
+              {isSuperAdmin ? (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setEditingQuestion(undefined);
+                    setResolvingReportId(null);
+                    setIsEditorOpen(true);
+                  }}
+                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-sm font-semibold bg-[#1A237E] text-white hover:bg-indigo-950 cursor-pointer"
+                >
+                  <Plus className="w-4 h-4" />
+                  Add MCQ
+                </button>
+              ) : (
+                <span className="px-2.5 py-1 rounded-lg text-xs font-bold bg-slate-100 text-slate-600 border border-slate-200">
+                  View Only
+                </span>
+              )}
             </div>
 
             <div className="text-xs text-slate-500">
@@ -785,28 +858,30 @@ export function AdminDashboard({
                     </p>
                   </div>
 
-                  <div className="flex items-center gap-2 shrink-0">
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setEditingQuestion(q);
-                        setResolvingReportId(null);
-                        setIsEditorOpen(true);
-                      }}
-                      className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-semibold border border-slate-300 text-slate-700 hover:bg-slate-50 cursor-pointer"
-                    >
-                      <Pencil className="w-3.5 h-3.5" />
-                      Edit
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => void handleDeleteMcq(q)}
-                      className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-semibold border border-red-200 text-red-600 hover:bg-red-50 cursor-pointer"
-                    >
-                      <Trash2 className="w-3.5 h-3.5" />
-                      Delete
-                    </button>
-                  </div>
+                  {isSuperAdmin && (
+                    <div className="flex items-center gap-2 shrink-0">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setEditingQuestion(q);
+                          setResolvingReportId(null);
+                          setIsEditorOpen(true);
+                        }}
+                        className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-semibold border border-slate-300 text-slate-700 hover:bg-slate-50 cursor-pointer"
+                      >
+                        <Pencil className="w-3.5 h-3.5" />
+                        Edit
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => void handleDeleteMcq(q)}
+                        className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-semibold border border-red-200 text-red-600 hover:bg-red-50 cursor-pointer"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                        Delete
+                      </button>
+                    </div>
+                  )}
                 </div>
               ))}
             </div>
@@ -862,26 +937,31 @@ export function AdminDashboard({
                     )}
                   </div>
 
-                  {r.status === 'open' && (
-                    <div className="flex items-center gap-2 shrink-0">
-                      <button
-                        type="button"
-                        onClick={() => handleEditFromReport(r)}
-                        className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#1A237E] text-white hover:bg-indigo-950 cursor-pointer"
-                      >
-                        <Pencil className="w-3.5 h-3.5" />
-                        Edit MCQ &amp; Resolve
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => void handleResolveReportOnly(r.id)}
-                        className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-semibold border border-green-300 text-green-700 hover:bg-green-50 cursor-pointer"
-                      >
-                        <CheckCircle2 className="w-3.5 h-3.5" />
-                        Mark Resolved
-                      </button>
-                    </div>
-                  )}
+                  {r.status === 'open' &&
+                    (isSuperAdmin ? (
+                      <div className="flex items-center gap-2 shrink-0">
+                        <button
+                          type="button"
+                          onClick={() => handleEditFromReport(r)}
+                          className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#1A237E] text-white hover:bg-indigo-950 cursor-pointer"
+                        >
+                          <Pencil className="w-3.5 h-3.5" />
+                          Edit MCQ &amp; Resolve
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => void handleResolveReportOnly(r.id)}
+                          className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-semibold border border-green-300 text-green-700 hover:bg-green-50 cursor-pointer"
+                        >
+                          <CheckCircle2 className="w-3.5 h-3.5" />
+                          Mark Resolved
+                        </button>
+                      </div>
+                    ) : (
+                      <span className="px-2.5 py-1 rounded-lg text-xs font-bold bg-slate-100 text-slate-600 border border-slate-200 shrink-0">
+                        View Only
+                      </span>
+                    ))}
                 </div>
               ))
             )}
@@ -1139,7 +1219,7 @@ export function AdminDashboard({
         )}
       </main>
 
-      {isEditorOpen && (
+      {isSuperAdmin && isEditorOpen && (
         <McqEditorModal
           initialQuestion={editingQuestion}
           allowedScope={session.scope}

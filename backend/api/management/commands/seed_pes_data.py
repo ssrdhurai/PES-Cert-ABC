@@ -10,51 +10,50 @@ class Command(BaseCommand):
     help = "Idempotently seed PES MCQs from public/data/questions.json, plus demo Admin and Cadet accounts."
 
     def handle(self, *args, **options):
-        # 1. Seed Questions
-        candidates = [
-            Path(__file__).resolve().parents[4] / "public" / "data" / "questions.json",
-            Path(__file__).resolve().parents[3] / "public" / "data" / "questions.json",
-        ]
-        json_path = next((p for p in candidates if p.exists()), None)
-        if not json_path:
-            self.stderr.write(self.style.ERROR("Could not locate public/data/questions.json"))
-            return
-
-        with open(json_path, "r", encoding="utf-8") as f:
-            raw_questions = json.load(f)
-
-        existing_codes = set(Question.objects.values_list("question_code", flat=True))
-        to_create = []
-        updated_count = 0
-
-        for item in raw_questions:
-            code = item["id"]
-            if code in existing_codes:
-                updated_count += 1
-            else:
-                to_create.append(
-                    Question(
-                        question_code=code,
-                        category=item["category"],
-                        subject=item["subject"],
-                        chapter=item["chapter"],
-                        question_text=item["question"],
-                        options=item["options"],
-                        correct_index=item["correctIndex"],
-                        correct_answer=item["correctAnswerText"],
-                        explanation=item["explanation"],
-                        source_page=item.get("sourcePage"),
-                    )
+        # 1. Seed Questions (only on initial empty DB so live online edits/deletions are preserved)
+        if Question.objects.exists():
+            self.stdout.write(
+                self.style.SUCCESS(
+                    f"Questions already present ({Question.objects.count()}); skipping JSON seed to preserve live edits."
                 )
-
-        if to_create:
-            Question.objects.bulk_create(to_create, batch_size=500)
-
-        self.stdout.write(
-            self.style.SUCCESS(
-                f"Questions seeded: {len(to_create)} created, {updated_count} already present (total {Question.objects.count()})."
             )
-        )
+        else:
+            candidates = [
+                Path(__file__).resolve().parents[4] / "public" / "data" / "questions.json",
+                Path(__file__).resolve().parents[3] / "public" / "data" / "questions.json",
+            ]
+            json_path = next((p for p in candidates if p.exists()), None)
+            if not json_path:
+                self.stderr.write(self.style.ERROR("Could not locate public/data/questions.json"))
+                return
+
+            with open(json_path, "r", encoding="utf-8") as f:
+                raw_questions = json.load(f)
+
+            to_create = [
+                Question(
+                    question_code=item["id"],
+                    category=item["category"],
+                    subject=item["subject"],
+                    chapter=item["chapter"],
+                    question_text=item["question"],
+                    options=item["options"],
+                    correct_index=item["correctIndex"],
+                    correct_answer=item["correctAnswerText"],
+                    explanation=item["explanation"],
+                    source_page=item.get("sourcePage"),
+                )
+                for item in raw_questions
+            ]
+
+            if to_create:
+                Question.objects.bulk_create(to_create, batch_size=500)
+
+            self.stdout.write(
+                self.style.SUCCESS(
+                    f"Questions seeded: {len(to_create)} created (total {Question.objects.count()})."
+                )
+            )
 
         # 2. Seed Admin Accounts (Unified ADMIN + SUPER_ADMIN)
         AdminAccount.objects.filter(role__in=["PI_ADMIN", "ANO_ADMIN"]).update(role="ADMIN")
