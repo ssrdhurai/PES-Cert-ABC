@@ -249,13 +249,33 @@ export const pesDataService = {
     URL.revokeObjectURL(url);
   },
 
-  async clearAllCadetProgress(): Promise<{
+  async clearAllCadetProgress(
+    mode: 'progress_only' | 'full_accounts'
+  ): Promise<{
+    mode: string;
     cadetsDeleted: number;
     attemptsDeleted: number;
   }> {
     return apiFetch('/admin/progress/clear', {
       method: 'POST',
       token: this.getAdminToken(),
+      body: JSON.stringify({ mode }),
+    });
+  },
+
+  async clearSingleCadet(
+    cadetId: number,
+    mode: 'progress_only' | 'full_account'
+  ): Promise<{
+    mode: string;
+    regtNo: string;
+    attemptsDeleted: number;
+    accountDeleted: boolean;
+  }> {
+    return apiFetch(`/admin/cadets/${cadetId}/clear`, {
+      method: 'POST',
+      token: this.getAdminToken(),
+      body: JSON.stringify({ mode }),
     });
   },
 

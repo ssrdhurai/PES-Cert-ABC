@@ -429,28 +429,76 @@ def admin_clear_cadet_progress(request):
     admin = get_authenticated_admin(request)
     if not admin:
         return Response({"error": "Admin authentication required."}, status=status.HTTP_401_UNAUTHORIZED)
-    if admin.role != "SUPER_ADMIN":
-        return Response(
-            {"error": "Only Super Admin can wipe all cadet progress data."},
-            status=status.HTTP_403_FORBIDDEN,
-        )
+
+    mode = (request.data.get("mode") or "full_accounts").strip()
+    if mode not in ("progress_only", "full_accounts"):
+        return Response({"error": "Invalid mode."}, status=status.HTTP_400_BAD_REQUEST)
 
     attempts_deleted, _ = CadetAttempt.objects.all().delete()
-    cadets_deleted, _ = Cadet.objects.all().delete()
+    cadets_deleted = 0
+    if mode == "full_accounts":
+        cadets_deleted, _ = Cadet.objects.all().delete()
 
     AuditLog.objects.create(
         actor=admin.username,
         actor_role=admin.role,
-        action="CLEAR_CADET_PROGRESS",
+        action="CLEAR_ALL_PROGRESS" if mode == "progress_only" else "DELETE_ALL_CADETS",
         target_id="all_cadets",
-        details=f"Wiped {cadets_deleted} cadet records and {attempts_deleted} attempt records",
+        details=(
+            f"Cleared {attempts_deleted} attempt records (all cadet accounts retained)"
+            if mode == "progress_only"
+            else f"Deleted {cadets_deleted} cadet accounts and {attempts_deleted} attempt records"
+        ),
     )
 
     return Response(
         {
-            "message": "All cadet progress and dummy cadet records cleared.",
+            "mode": mode,
             "cadetsDeleted": cadets_deleted,
             "attemptsDeleted": attempts_deleted,
+        }
+    )
+
+
+@api_view(["POST"])
+def admin_clear_single_cadet(request, cadet_id):
+    admin = get_authenticated_admin(request)
+    if not admin:
+        return Response({"error": "Admin authentication required."}, status=status.HTTP_401_UNAUTHORIZED)
+
+    cadet = Cadet.objects.filter(id=cadet_id).first()
+    if not cadet:
+        return Response({"error": "Cadet not found."}, status=status.HTTP_404_NOT_FOUND)
+
+    mode = (request.data.get("mode") or "progress_only").strip()
+    if mode not in ("progress_only", "full_account"):
+        return Response({"error": "Invalid mode."}, status=status.HTTP_400_BAD_REQUEST)
+
+    regt_no = cadet.regt_no
+    cadet_name = cadet.name
+    attempts_deleted, _ = CadetAttempt.objects.filter(cadet=cadet).delete()
+
+    if mode == "full_account":
+        cadet.delete()
+
+    AuditLog.objects.create(
+        actor=admin.username,
+        actor_role=admin.role,
+        action="CLEAR_CADET_PROGRESS" if mode == "progress_only" else "DELETE_CADET_ACCOUNT",
+        target_id=regt_no,
+        details=(
+            f"Cleared {attempts_deleted} attempts for {cadet_name} ({regt_no}); account & credentials retained"
+            if mode == "progress_only"
+            else f"Deleted cadet account {cadet_name} ({regt_no}) and {attempts_deleted} attempts"
+        ),
+    )
+
+    return Response(
+        {
+            "mode": mode,
+            "regtNo": regt_no,
+            "attemptsDeleted": attempts_deleted,
+            "accountDeleted": mode == "full_account",
         }
     )
 

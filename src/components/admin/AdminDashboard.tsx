@@ -568,26 +568,47 @@ export function AdminDashboard({
                   <Download className="w-3.5 h-3.5" />
                   Export Progress (CSV)
                 </button>
-                {isSuperAdmin && instituteGroups.length > 0 && (
-                  <button
-                    type="button"
-                    onClick={() => {
-                      if (
-                        !window.confirm(
-                          'Are you sure you want to permanently wipe ALL cadet accounts and practice progress data? This cannot be undone.'
-                        )
-                      ) {
-                        return;
-                      }
-                      void pesDataService
-                        .clearAllCadetProgress()
-                        .then(() => Promise.all([loadCadetProgress(), reloadAdminMeta()]));
-                    }}
-                    className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold border border-red-300 bg-red-50 text-red-700 hover:bg-red-100 cursor-pointer"
-                  >
-                    <Trash2 className="w-3.5 h-3.5" />
-                    Clear All Cadet Data
-                  </button>
+                {instituteGroups.length > 0 && (
+                  <>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        if (
+                          !window.confirm(
+                            'Reset practice progress for ALL cadets while keeping their accounts and login credentials?'
+                          )
+                        ) {
+                          return;
+                        }
+                        void pesDataService
+                          .clearAllCadetProgress('progress_only')
+                          .then(() => Promise.all([loadCadetProgress(), reloadAdminMeta()]));
+                      }}
+                      className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold border border-amber-300 bg-amber-50 text-amber-800 hover:bg-amber-100 cursor-pointer"
+                    >
+                      <RotateCcw className="w-3.5 h-3.5" />
+                      Reset All Progress
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        if (
+                          !window.confirm(
+                            'Permanently delete ALL cadet accounts, credentials, and progress? This cannot be undone.'
+                          )
+                        ) {
+                          return;
+                        }
+                        void pesDataService
+                          .clearAllCadetProgress('full_accounts')
+                          .then(() => Promise.all([loadCadetProgress(), reloadAdminMeta()]));
+                      }}
+                      className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold border border-red-300 bg-red-50 text-red-700 hover:bg-red-100 cursor-pointer"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" />
+                      Delete All Accounts
+                    </button>
+                  </>
                 )}
               </div>
             </div>
@@ -663,6 +684,7 @@ export function AdminDashboard({
                                 <th className="px-4 py-2.5 font-semibold text-right">Correct</th>
                                 <th className="px-4 py-2.5 font-semibold text-right">Accuracy %</th>
                                 <th className="px-4 py-2.5 font-semibold text-right">Last Practiced</th>
+                                <th className="px-4 py-2.5 font-semibold text-right">Actions</th>
                               </tr>
                             </thead>
                             <tbody className="divide-y divide-slate-100">
@@ -712,10 +734,61 @@ export function AdminDashboard({
                                       <td className="px-4 py-3 text-right text-xs text-slate-500 font-mono-nums">
                                         {new Date(c.lastActive).toLocaleString()}
                                       </td>
+                                      <td
+                                        className="px-4 py-3 text-right whitespace-nowrap"
+                                        onClick={(e) => e.stopPropagation()}
+                                      >
+                                        <div className="inline-flex items-center gap-1.5">
+                                          <button
+                                            type="button"
+                                            title="Delete only this cadet's progress (keep account & PIN)"
+                                            onClick={() => {
+                                              if (
+                                                !window.confirm(
+                                                  `Delete only the practice progress for ${c.name} (${c.regtNo})? Their account and PIN will be retained.`
+                                                )
+                                              ) {
+                                                return;
+                                              }
+                                              void pesDataService
+                                                .clearSingleCadet(c.id, 'progress_only')
+                                                .then(() =>
+                                                  Promise.all([loadCadetProgress(), reloadAdminMeta()])
+                                                );
+                                            }}
+                                            className="inline-flex items-center gap-1 px-2 py-1 rounded text-[11px] font-semibold border border-amber-300 bg-amber-50 text-amber-800 hover:bg-amber-100 cursor-pointer"
+                                          >
+                                            <RotateCcw className="w-3 h-3" />
+                                            Reset Progress
+                                          </button>
+                                          <button
+                                            type="button"
+                                            title="Delete this cadet's account and progress"
+                                            onClick={() => {
+                                              if (
+                                                !window.confirm(
+                                                  `Permanently delete ${c.name} (${c.regtNo}) account and all progress?`
+                                                )
+                                              ) {
+                                                return;
+                                              }
+                                              void pesDataService
+                                                .clearSingleCadet(c.id, 'full_account')
+                                                .then(() =>
+                                                  Promise.all([loadCadetProgress(), reloadAdminMeta()])
+                                                );
+                                            }}
+                                            className="inline-flex items-center gap-1 px-2 py-1 rounded text-[11px] font-semibold border border-red-200 bg-red-50 text-red-700 hover:bg-red-100 cursor-pointer"
+                                          >
+                                            <Trash2 className="w-3 h-3" />
+                                            Delete
+                                          </button>
+                                        </div>
+                                      </td>
                                     </tr>
                                     {isExpanded && (
                                       <tr key={`${c.id}-detail`} className="bg-slate-50/70">
-                                        <td colSpan={7} className="px-6 py-4 space-y-4">
+                                        <td colSpan={8} className="px-6 py-4 space-y-4">
                                           {c.overall.attempted === 0 ? (
                                             <p className="text-xs text-slate-500">
                                               No attempts recorded yet for this cadet.
