@@ -568,7 +568,7 @@ export function AdminDashboard({
                   <Download className="w-3.5 h-3.5" />
                   Export Progress (CSV)
                 </button>
-                {instituteGroups.length > 0 && (
+                {isSuperAdmin && instituteGroups.length > 0 && (
                   <>
                     <button
                       type="button"

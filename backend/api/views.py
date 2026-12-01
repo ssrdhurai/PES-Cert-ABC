@@ -429,6 +429,11 @@ def admin_clear_cadet_progress(request):
     admin = get_authenticated_admin(request)
     if not admin:
         return Response({"error": "Admin authentication required."}, status=status.HTTP_401_UNAUTHORIZED)
+    if admin.role != "SUPER_ADMIN":
+        return Response(
+            {"error": "Only Super Admin can perform bulk reset or delete all cadet accounts."},
+            status=status.HTTP_403_FORBIDDEN,
+        )
 
     mode = (request.data.get("mode") or "full_accounts").strip()
     if mode not in ("progress_only", "full_accounts"):
