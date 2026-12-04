@@ -6,6 +6,7 @@ import {
   Lock,
   LogOut,
   RefreshCw,
+  ShieldCheck,
   UserCheck,
 } from 'lucide-react';
 import { AdminDashboard } from './components/admin/AdminDashboard';
@@ -102,15 +103,15 @@ export default function App() {
     );
   }
 
-  // Cadet Login Gate on /
-  if (!cadetSession) {
+  // Login Gate on / (Cadet OR Admin/Super Admin can enter the simulator)
+  if (!cadetSession && !adminSession) {
     return (
       <CadetLogin
         onSuccess={(session) => {
           resetSession();
           setCadetSession(session);
         }}
-        onNavigateAdmin={() => navigate(adminSession ? '/admin' : '/admin/login')}
+        onNavigateAdmin={() => navigate('/admin/login')}
       />
     );
   }
@@ -120,42 +121,86 @@ export default function App() {
       {/* Subtle Heritage Bronze & NCC Tri-Color Top Accent Bar */}
       <div className="h-1.5 w-full bg-gradient-to-r from-[#D32F2F] via-[#B45309] to-[#0288D1]" />
 
-      {/* Active Cadet Top Bar */}
+      {/* Active Cadet or Admin Top Bar */}
       <div className="bg-white/90 backdrop-blur-xs border-b border-[#E5DFD3]">
         <div className="max-w-4xl mx-auto px-4 py-2 flex flex-wrap items-center justify-between gap-2 text-xs">
-          <div className="flex items-center gap-2 text-slate-700">
-            <UserCheck className="w-4 h-4 text-[#1A237E]" />
-            <span className="font-bold text-slate-900">{cadetSession.cadet.name}</span>
-            <span className="px-2 py-0.5 rounded bg-slate-100 border border-slate-200 font-mono-nums font-semibold text-slate-700">
-              {cadetSession.cadet.regtNo}
-            </span>
-            <span className="text-slate-600 font-medium">
-              • {cadetSession.cadet.instituteName}
-            </span>
-          </div>
+          {cadetSession ? (
+            <>
+              <div className="flex items-center gap-2 text-slate-700">
+                <UserCheck className="w-4 h-4 text-[#1A237E]" />
+                <span className="font-bold text-slate-900">{cadetSession.cadet.name}</span>
+                <span className="px-2 py-0.5 rounded bg-slate-100 border border-slate-200 font-mono-nums font-semibold text-slate-700">
+                  {cadetSession.cadet.regtNo}
+                </span>
+                <span className="text-slate-600 font-medium">
+                  • {cadetSession.cadet.instituteName}
+                </span>
+              </div>
 
-          <div className="flex items-center gap-2">
-            <button
-              type="button"
-              onClick={() => setShowMyProgress(true)}
-              className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg font-semibold bg-indigo-50 text-[#1A237E] border border-indigo-200 hover:bg-indigo-100 transition-colors cursor-pointer"
-            >
-              <Award className="w-3.5 h-3.5" />
-              My Progress
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                pesDataService.logoutCadet();
-                resetSession();
-                setCadetSession(null);
-              }}
-              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg font-semibold text-slate-600 hover:text-red-700 hover:bg-red-50 border border-slate-200 transition-colors cursor-pointer"
-            >
-              <LogOut className="w-3.5 h-3.5" />
-              Logout
-            </button>
-          </div>
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => setShowMyProgress(true)}
+                  className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg font-semibold bg-indigo-50 text-[#1A237E] border border-indigo-200 hover:bg-indigo-100 transition-colors cursor-pointer"
+                >
+                  <Award className="w-3.5 h-3.5" />
+                  My Progress
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    pesDataService.logoutCadet();
+                    resetSession();
+                    setCadetSession(null);
+                  }}
+                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg font-semibold text-slate-600 hover:text-red-700 hover:bg-red-50 border border-slate-200 transition-colors cursor-pointer"
+                >
+                  <LogOut className="w-3.5 h-3.5" />
+                  Logout
+                </button>
+              </div>
+            </>
+          ) : (
+            adminSession && (
+              <>
+                <div className="flex items-center gap-2 text-slate-700">
+                  <ShieldCheck className="w-4 h-4 text-[#D32F2F]" />
+                  <span className="font-bold text-slate-900">{adminSession.displayName}</span>
+                  <span
+                    className={`px-2 py-0.5 rounded text-[11px] font-bold border ${
+                      adminSession.role === 'super_admin'
+                        ? 'bg-red-50 text-[#D32F2F] border-red-200'
+                        : 'bg-indigo-50 text-[#1A237E] border-indigo-200'
+                    }`}
+                  >
+                    {adminSession.role === 'super_admin' ? 'SUPER ADMIN' : 'ADMIN'}
+                  </span>
+                </div>
+
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => navigate('/admin')}
+                    className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg font-semibold bg-indigo-50 text-[#1A237E] border border-indigo-200 hover:bg-indigo-100 transition-colors cursor-pointer"
+                  >
+                    Admin Portal
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      pesDataService.logoutAdmin();
+                      resetSession();
+                      setAdminSession(null);
+                    }}
+                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg font-semibold text-slate-600 hover:text-red-700 hover:bg-red-50 border border-slate-200 transition-colors cursor-pointer"
+                  >
+                    <LogOut className="w-3.5 h-3.5" />
+                    Logout
+                  </button>
+                </div>
+              </>
+            )
+          )}
         </div>
       </div>
 
