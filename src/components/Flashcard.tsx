@@ -143,20 +143,33 @@ export function Flashcard({
           </div>
 
           {/* Front Footer: Flip Trigger & Subtle Report Issue */}
-          <div className="pt-2 border-t border-slate-100 flex items-center justify-between gap-2">
+          <div className="pt-2 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2">
             <span className="hidden sm:inline-block w-24" />
-            <button
-              type="button"
-              onClick={onToggleFlip}
-              className={`inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl text-sm font-semibold transition-all cursor-pointer ${
-                isAnswered
-                  ? 'bg-[#1A237E] text-white hover:bg-indigo-950 shadow-sm'
-                  : 'bg-slate-100 text-slate-700 hover:bg-slate-200 border border-slate-200'
-              }`}
-            >
-              <RotateCw className="w-4 h-4" />
-              Flip &amp; Explanation
-            </button>
+            <div className="flex flex-col items-center gap-1">
+              <button
+                type="button"
+                disabled={!isAnswered}
+                onClick={onToggleFlip}
+                title={
+                  isAnswered
+                    ? 'Reveal correct answer and full explanation'
+                    : 'Select an option first to unlock Answer & Explanation'
+                }
+                className={`inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl text-sm font-semibold transition-all ${
+                  isAnswered
+                    ? 'bg-[#1A237E] text-white hover:bg-indigo-950 shadow-sm cursor-pointer'
+                    : 'bg-slate-100 text-slate-400 border border-slate-200 cursor-not-allowed'
+                }`}
+              >
+                <RotateCw className="w-4 h-4" />
+                Flip &amp; Explanation
+              </button>
+              {!isAnswered && (
+                <span className="text-[11px] text-slate-400">
+                  Select an option to unlock Flip &amp; Explanation
+                </span>
+              )}
+            </div>
             {onReportIssue ? (
               <button
                 type="button"

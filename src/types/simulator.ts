@@ -11,9 +11,19 @@ export interface CadetProfile {
   lastActive: string;
 }
 
+export interface LastAttemptInfo {
+  questionId: string;
+  category: CategoryType;
+  subject: string;
+  chapter: string;
+  selectedIndex: number;
+  isCorrect: boolean;
+}
+
 export interface CadetAuthSession {
   token: string;
   cadet: CadetProfile;
+  lastAttempt?: LastAttemptInfo | null;
 }
 
 export interface ProgressMetric {

@@ -53,7 +53,20 @@ export default function App() {
     nextCard,
     prevCard,
     resetSession,
+    restoreLastAttempt,
   } = useSimulatorState();
+
+  // If cadet returns after clearing localStorage (or on another device), resume from backend lastAttempt
+  useEffect(() => {
+    if (!cadetSession || questions.length === 0) return;
+    if (Object.keys(state.answers).length === 0 && state.currentIndex === 0) {
+      void pesDataService.getCadetResume().then((lastAttempt) => {
+        if (lastAttempt) {
+          restoreLastAttempt(lastAttempt);
+        }
+      });
+    }
+  }, [cadetSession?.token, questions.length]);
 
   const navigate = useCallback((to: string) => {
     if (window.location.pathname !== to) {
@@ -110,6 +123,9 @@ export default function App() {
         onSuccess={(session) => {
           resetSession();
           setCadetSession(session);
+          if (session.lastAttempt) {
+            restoreLastAttempt(session.lastAttempt);
+          }
         }}
         onNavigateAdmin={() => navigate('/admin/login')}
       />

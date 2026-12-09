@@ -169,6 +169,13 @@ def cadet_login(request):
     cadet.last_active = timezone.now()
     cadet.save(update_fields=update_fields)
 
+    last_attempt = (
+        CadetAttempt.objects.filter(cadet=cadet)
+        .select_related("question")
+        .order_by("-attempted_at", "-id")
+        .first()
+    )
+
     return Response(
         {
             "token": cadet.token,
@@ -180,6 +187,48 @@ def cadet_login(request):
                 "unit": cadet.unit,
                 "lastActive": cadet.last_active.isoformat(),
             },
+            "lastAttempt": (
+                {
+                    "questionId": last_attempt.question.question_code,
+                    "category": last_attempt.category,
+                    "subject": last_attempt.subject,
+                    "chapter": last_attempt.chapter,
+                    "selectedIndex": last_attempt.selected_option,
+                    "isCorrect": last_attempt.is_correct,
+                }
+                if last_attempt
+                else None
+            ),
+        }
+    )
+
+
+@api_view(["GET"])
+def cadet_resume(request):
+    cadet = get_authenticated_cadet(request)
+    if not cadet:
+        return Response({"error": "Cadet authentication required."}, status=status.HTTP_401_UNAUTHORIZED)
+
+    last_attempt = (
+        CadetAttempt.objects.filter(cadet=cadet)
+        .select_related("question")
+        .order_by("-attempted_at", "-id")
+        .first()
+    )
+    return Response(
+        {
+            "lastAttempt": (
+                {
+                    "questionId": last_attempt.question.question_code,
+                    "category": last_attempt.category,
+                    "subject": last_attempt.subject,
+                    "chapter": last_attempt.chapter,
+                    "selectedIndex": last_attempt.selected_option,
+                    "isCorrect": last_attempt.is_correct,
+                }
+                if last_attempt
+                else None
+            )
         }
     )
 

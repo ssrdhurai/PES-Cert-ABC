@@ -7,6 +7,7 @@ urlpatterns = [
     path("cadet/login", views.cadet_login),
     path("cadet/attempts", views.record_cadet_attempt),
     path("cadet/progress", views.cadet_progress),
+    path("cadet/resume", views.cadet_resume),
 
     # Questions, Reports & Branding
     path("questions", views.list_questions),

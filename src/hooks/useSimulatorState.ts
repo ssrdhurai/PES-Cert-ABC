@@ -3,6 +3,7 @@ import {
   AnswerRecord,
   CategoryType,
   HierarchyMap,
+  LastAttemptInfo,
   Question,
   SessionStats,
   SimulatorState,
@@ -86,6 +87,7 @@ export function useSimulatorState() {
   const [questions, setQuestions] = useState<Question[]>([]);
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
+  const [pendingResume, setPendingResume] = useState<LastAttemptInfo | null>(null);
 
   const [state, setState] = useState<SimulatorState>(() => {
     const saved = loadPersistedState();
@@ -293,12 +295,21 @@ export function useSimulatorState() {
     }
   }, [questions]);
 
-  const toggleFlip = useCallback((force?: boolean) => {
-    setState((prev) => ({
-      ...prev,
-      isFlipped: typeof force === 'boolean' ? force : !prev.isFlipped,
-    }));
-  }, []);
+  const toggleFlip = useCallback(
+    (force?: boolean) => {
+      setState((prev) => {
+        const nextFlipped = typeof force === 'boolean' ? force : !prev.isFlipped;
+        if (nextFlipped && (!currentQuestion || !prev.answers[currentQuestion.id])) {
+          return prev;
+        }
+        return {
+          ...prev,
+          isFlipped: nextFlipped,
+        };
+      });
+    },
+    [currentQuestion]
+  );
 
   const goToIndex = useCallback(
     (idx: number) => {
@@ -346,6 +357,43 @@ export function useSimulatorState() {
     }));
   }, []);
 
+  const restoreLastAttempt = useCallback((lastAttempt: LastAttemptInfo | null | undefined) => {
+    if (!lastAttempt) return;
+    setPendingResume(lastAttempt);
+  }, []);
+
+  // Apply pendingResume once questions are loaded
+  useEffect(() => {
+    if (!pendingResume || questions.length === 0) return;
+
+    const chapterDeck = questions.filter(
+      (q) =>
+        q.category === pendingResume.category &&
+        q.subject === pendingResume.subject &&
+        q.chapter === pendingResume.chapter
+    );
+    const targetIdx = chapterDeck.findIndex((q) => q.id === pendingResume.questionId);
+
+    setState((prev) => ({
+      ...prev,
+      category: pendingResume.category,
+      selectedSubject: pendingResume.subject,
+      selectedChapter: pendingResume.chapter,
+      searchQuery: '',
+      currentIndex: targetIdx >= 0 ? targetIdx : 0,
+      isFlipped: false,
+      answers: {
+        ...prev.answers,
+        [pendingResume.questionId]: {
+          selectedIndex: pendingResume.selectedIndex,
+          isCorrect: pendingResume.isCorrect,
+          timestamp: Date.now(),
+        },
+      },
+    }));
+    setPendingResume(null);
+  }, [pendingResume, questions]);
+
   return {
     isLoading,
     error,
@@ -369,5 +417,6 @@ export function useSimulatorState() {
     nextCard,
     prevCard,
     resetSession,
+    restoreLastAttempt,
   };
 }

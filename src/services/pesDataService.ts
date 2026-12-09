@@ -8,6 +8,7 @@ import {
   CategoryType,
   ErrorReport,
   InstituteProgressGroup,
+  LastAttemptInfo,
   Question,
   ReportIssueType,
 } from '../types/simulator';
@@ -141,6 +142,19 @@ export const pesDataService = {
     return apiFetch<CadetProgressData>('/cadet/progress', {
       token: session.token,
     });
+  },
+
+  async getCadetResume(): Promise<LastAttemptInfo | null> {
+    const session = this.getCadetSession();
+    if (!session) return null;
+    try {
+      const data = await apiFetch<{ lastAttempt: LastAttemptInfo | null }>('/cadet/resume', {
+        token: session.token,
+      });
+      return data.lastAttempt ?? null;
+    } catch {
+      return null;
+    }
   },
 
   // ---------------- ERROR REPORTS ----------------

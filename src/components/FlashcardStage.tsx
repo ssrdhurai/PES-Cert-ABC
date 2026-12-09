@@ -71,7 +71,9 @@ export function FlashcardStage({
 
       if (e.code === 'Space') {
         e.preventDefault();
-        onToggleFlip();
+        if (answers[currentQuestion.id]) {
+          onToggleFlip();
+        }
         return;
       }
 
@@ -90,7 +92,7 @@ export function FlashcardStage({
 
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [currentQuestion, onNext, onPrev, onSelectOption, onToggleFlip]);
+  }, [currentQuestion, answers, onNext, onPrev, onSelectOption, onToggleFlip]);
 
   if (totalCards === 0) {
     return (
