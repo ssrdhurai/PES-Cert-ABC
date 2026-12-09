@@ -56,13 +56,13 @@ export default function App() {
     restoreLastAttempt,
   } = useSimulatorState();
 
-  // If cadet returns after clearing localStorage (or on another device), resume from backend lastAttempt
+  // If cadet returns after leaving the portal (or on another device), resume from backend lastAttempt + attemptedAnswers
   useEffect(() => {
     if (!cadetSession || questions.length === 0) return;
     if (Object.keys(state.answers).length === 0 && state.currentIndex === 0) {
-      void pesDataService.getCadetResume().then((lastAttempt) => {
-        if (lastAttempt) {
-          restoreLastAttempt(lastAttempt);
+      void pesDataService.getCadetResume().then((payload) => {
+        if (payload) {
+          restoreLastAttempt(payload.lastAttempt, payload.attemptedAnswers);
         }
       });
     }
@@ -123,8 +123,8 @@ export default function App() {
         onSuccess={(session) => {
           resetSession();
           setCadetSession(session);
-          if (session.lastAttempt) {
-            restoreLastAttempt(session.lastAttempt);
+          if (session.lastAttempt || session.attemptedAnswers) {
+            restoreLastAttempt(session.lastAttempt, session.attemptedAnswers);
           }
         }}
         onNavigateAdmin={() => navigate('/admin/login')}

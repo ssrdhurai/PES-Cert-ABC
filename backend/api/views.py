@@ -143,6 +143,39 @@ def cadet_register(request):
     )
 
 
+def _build_cadet_resume_payload(cadet: Cadet) -> dict:
+    attempts_qs = (
+        CadetAttempt.objects.filter(cadet=cadet)
+        .select_related("question")
+        .order_by("attempted_at", "id")
+    )
+    attempted_answers = {}
+    last_attempt_obj = None
+    for att in attempts_qs:
+        attempted_answers[att.question.question_code] = {
+            "selectedIndex": att.selected_option,
+            "isCorrect": att.is_correct,
+        }
+        last_attempt_obj = att
+
+    last_attempt = (
+        {
+            "questionId": last_attempt_obj.question.question_code,
+            "category": last_attempt_obj.category,
+            "subject": last_attempt_obj.subject,
+            "chapter": last_attempt_obj.chapter,
+            "selectedIndex": last_attempt_obj.selected_option,
+            "isCorrect": last_attempt_obj.is_correct,
+        }
+        if last_attempt_obj
+        else None
+    )
+    return {
+        "lastAttempt": last_attempt,
+        "attemptedAnswers": attempted_answers,
+    }
+
+
 @api_view(["POST"])
 def cadet_login(request):
     regt_no = (request.data.get("regtNo") or "").strip().upper()
@@ -169,12 +202,7 @@ def cadet_login(request):
     cadet.last_active = timezone.now()
     cadet.save(update_fields=update_fields)
 
-    last_attempt = (
-        CadetAttempt.objects.filter(cadet=cadet)
-        .select_related("question")
-        .order_by("-attempted_at", "-id")
-        .first()
-    )
+    resume_payload = _build_cadet_resume_payload(cadet)
 
     return Response(
         {
@@ -187,18 +215,7 @@ def cadet_login(request):
                 "unit": cadet.unit,
                 "lastActive": cadet.last_active.isoformat(),
             },
-            "lastAttempt": (
-                {
-                    "questionId": last_attempt.question.question_code,
-                    "category": last_attempt.category,
-                    "subject": last_attempt.subject,
-                    "chapter": last_attempt.chapter,
-                    "selectedIndex": last_attempt.selected_option,
-                    "isCorrect": last_attempt.is_correct,
-                }
-                if last_attempt
-                else None
-            ),
+            **resume_payload,
         }
     )
 
@@ -209,28 +226,7 @@ def cadet_resume(request):
     if not cadet:
         return Response({"error": "Cadet authentication required."}, status=status.HTTP_401_UNAUTHORIZED)
 
-    last_attempt = (
-        CadetAttempt.objects.filter(cadet=cadet)
-        .select_related("question")
-        .order_by("-attempted_at", "-id")
-        .first()
-    )
-    return Response(
-        {
-            "lastAttempt": (
-                {
-                    "questionId": last_attempt.question.question_code,
-                    "category": last_attempt.category,
-                    "subject": last_attempt.subject,
-                    "chapter": last_attempt.chapter,
-                    "selectedIndex": last_attempt.selected_option,
-                    "isCorrect": last_attempt.is_correct,
-                }
-                if last_attempt
-                else None
-            )
-        }
-    )
+    return Response(_build_cadet_resume_payload(cadet))
 
 
 @api_view(["GET"])

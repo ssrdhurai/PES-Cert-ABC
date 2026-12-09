@@ -20,10 +20,21 @@ export interface LastAttemptInfo {
   isCorrect: boolean;
 }
 
+export interface AttemptedAnswerEntry {
+  selectedIndex: number;
+  isCorrect: boolean;
+}
+
+export interface CadetResumePayload {
+  lastAttempt: LastAttemptInfo | null;
+  attemptedAnswers: Record<string, AttemptedAnswerEntry>;
+}
+
 export interface CadetAuthSession {
   token: string;
   cadet: CadetProfile;
   lastAttempt?: LastAttemptInfo | null;
+  attemptedAnswers?: Record<string, AttemptedAnswerEntry>;
 }
 
 export interface ProgressMetric {

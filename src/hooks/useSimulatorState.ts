@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   AnswerRecord,
+  AttemptedAnswerEntry,
   CategoryType,
   HierarchyMap,
   LastAttemptInfo,
@@ -87,7 +88,10 @@ export function useSimulatorState() {
   const [questions, setQuestions] = useState<Question[]>([]);
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
-  const [pendingResume, setPendingResume] = useState<LastAttemptInfo | null>(null);
+  const [pendingResume, setPendingResume] = useState<{
+    lastAttempt: LastAttemptInfo | null;
+    attemptedAnswers?: Record<string, AttemptedAnswerEntry>;
+  } | null>(null);
 
   const [state, setState] = useState<SimulatorState>(() => {
     const saved = loadPersistedState();
@@ -357,40 +361,72 @@ export function useSimulatorState() {
     }));
   }, []);
 
-  const restoreLastAttempt = useCallback((lastAttempt: LastAttemptInfo | null | undefined) => {
-    if (!lastAttempt) return;
-    setPendingResume(lastAttempt);
-  }, []);
+  const restoreLastAttempt = useCallback(
+    (
+      lastAttempt: LastAttemptInfo | null | undefined,
+      attemptedAnswers?: Record<string, AttemptedAnswerEntry>
+    ) => {
+      if (!lastAttempt && (!attemptedAnswers || Object.keys(attemptedAnswers).length === 0)) {
+        return;
+      }
+      setPendingResume({
+        lastAttempt: lastAttempt ?? null,
+        attemptedAnswers,
+      });
+    },
+    []
+  );
 
   // Apply pendingResume once questions are loaded
   useEffect(() => {
     if (!pendingResume || questions.length === 0) return;
 
-    const chapterDeck = questions.filter(
-      (q) =>
-        q.category === pendingResume.category &&
-        q.subject === pendingResume.subject &&
-        q.chapter === pendingResume.chapter
-    );
-    const targetIdx = chapterDeck.findIndex((q) => q.id === pendingResume.questionId);
+    const { lastAttempt, attemptedAnswers } = pendingResume;
 
-    setState((prev) => ({
-      ...prev,
-      category: pendingResume.category,
-      selectedSubject: pendingResume.subject,
-      selectedChapter: pendingResume.chapter,
-      searchQuery: '',
-      currentIndex: targetIdx >= 0 ? targetIdx : 0,
-      isFlipped: false,
-      answers: {
-        ...prev.answers,
-        [pendingResume.questionId]: {
-          selectedIndex: pendingResume.selectedIndex,
-          isCorrect: pendingResume.isCorrect,
-          timestamp: Date.now(),
-        },
-      },
-    }));
+    setState((prev) => {
+      const hydratedAnswers: Record<string, AnswerRecord> = { ...prev.answers };
+      if (attemptedAnswers) {
+        for (const [qid, entry] of Object.entries(attemptedAnswers)) {
+          hydratedAnswers[qid] = {
+            selectedIndex: entry.selectedIndex,
+            isCorrect: entry.isCorrect,
+            timestamp: Date.now(),
+          };
+        }
+      }
+
+      if (!lastAttempt) {
+        return {
+          ...prev,
+          answers: hydratedAnswers,
+        };
+      }
+
+      const chapterDeck = questions.filter(
+        (q) =>
+          q.category === lastAttempt.category &&
+          q.subject === lastAttempt.subject &&
+          q.chapter === lastAttempt.chapter
+      );
+      const targetIdx = chapterDeck.findIndex((q) => q.id === lastAttempt.questionId);
+
+      hydratedAnswers[lastAttempt.questionId] = {
+        selectedIndex: lastAttempt.selectedIndex,
+        isCorrect: lastAttempt.isCorrect,
+        timestamp: Date.now(),
+      };
+
+      return {
+        ...prev,
+        category: lastAttempt.category,
+        selectedSubject: lastAttempt.subject,
+        selectedChapter: lastAttempt.chapter,
+        searchQuery: '',
+        currentIndex: targetIdx >= 0 ? targetIdx : 0,
+        isFlipped: false,
+        answers: hydratedAnswers,
+      };
+    });
     setPendingResume(null);
   }, [pendingResume, questions]);
 

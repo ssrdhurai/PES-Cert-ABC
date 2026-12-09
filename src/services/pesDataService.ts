@@ -5,10 +5,10 @@ import {
   AuthSession,
   CadetAuthSession,
   CadetProgressData,
+  CadetResumePayload,
   CategoryType,
   ErrorReport,
   InstituteProgressGroup,
-  LastAttemptInfo,
   Question,
   ReportIssueType,
 } from '../types/simulator';
@@ -130,6 +130,7 @@ export const pesDataService = {
     await apiFetch('/cadet/attempts', {
       method: 'POST',
       token: session.token,
+      keepalive: true,
       body: JSON.stringify({ questionId, selectedIndex }),
     });
   },
@@ -144,14 +145,13 @@ export const pesDataService = {
     });
   },
 
-  async getCadetResume(): Promise<LastAttemptInfo | null> {
+  async getCadetResume(): Promise<CadetResumePayload | null> {
     const session = this.getCadetSession();
     if (!session) return null;
     try {
-      const data = await apiFetch<{ lastAttempt: LastAttemptInfo | null }>('/cadet/resume', {
+      return await apiFetch<CadetResumePayload>('/cadet/resume', {
         token: session.token,
       });
-      return data.lastAttempt ?? null;
     } catch {
       return null;
     }
