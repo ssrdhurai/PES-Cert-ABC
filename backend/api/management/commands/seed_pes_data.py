@@ -31,31 +31,64 @@ class Command(BaseCommand):
                 )
             )
         else:
-            created_cnt = 0
-            updated_cnt = 0
+            existing_map = {
+                q.question_code: q for q in Question.objects.all()
+            }
+            to_create = []
+            to_update = []
+
             for item in raw_questions:
-                _, created = Question.objects.update_or_create(
-                    question_code=item["id"],
-                    defaults={
-                        "category": item["category"],
-                        "subject": item["subject"],
-                        "chapter": item["chapter"],
-                        "question_text": item["question"],
-                        "options": item["options"],
-                        "correct_index": item["correctIndex"],
-                        "correct_answer": item["correctAnswerText"],
-                        "explanation": item["explanation"],
-                        "source_page": item.get("sourcePage"),
-                    },
-                )
-                if created:
-                    created_cnt += 1
+                code = item["id"]
+                existing = existing_map.get(code)
+                if existing is None:
+                    to_create.append(
+                        Question(
+                            question_code=code,
+                            category=item["category"],
+                            subject=item["subject"],
+                            chapter=item["chapter"],
+                            question_text=item["question"],
+                            options=item["options"],
+                            correct_index=item["correctIndex"],
+                            correct_answer=item["correctAnswerText"],
+                            explanation=item["explanation"],
+                            source_page=item.get("sourcePage"),
+                        )
+                    )
                 else:
-                    updated_cnt += 1
+                    existing.category = item["category"]
+                    existing.subject = item["subject"]
+                    existing.chapter = item["chapter"]
+                    existing.question_text = item["question"]
+                    existing.options = item["options"]
+                    existing.correct_index = item["correctIndex"]
+                    existing.correct_answer = item["correctAnswerText"]
+                    existing.explanation = item["explanation"]
+                    existing.source_page = item.get("sourcePage")
+                    to_update.append(existing)
+
+            if to_create:
+                Question.objects.bulk_create(to_create, batch_size=500)
+            if to_update:
+                Question.objects.bulk_update(
+                    to_update,
+                    [
+                        "category",
+                        "subject",
+                        "chapter",
+                        "question_text",
+                        "options",
+                        "correct_index",
+                        "correct_answer",
+                        "explanation",
+                        "source_page",
+                    ],
+                    batch_size=500,
+                )
 
             self.stdout.write(
                 self.style.SUCCESS(
-                    f"Questions synced: {created_cnt} created, {updated_cnt} updated (total {Question.objects.count()})."
+                    f"Questions synced: {len(to_create)} created, {len(to_update)} updated (total {Question.objects.count()})."
                 )
             )
 
