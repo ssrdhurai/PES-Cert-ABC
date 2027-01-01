@@ -53,7 +53,7 @@ export function AdminLogin({ onSuccess, onNavigateHome }: AdminLoginProps) {
           </div>
 
           <div className="bg-white border border-slate-200 rounded-2xl shadow-sm p-6 space-y-5">
-            <form onSubmit={(e) => void handleSubmit(e)} className="space-y-4">
+            <form onSubmit={(e) => void handleSubmit(e)} autoComplete="off" className="space-y-4">
               {error && (
                 <div className="p-3 rounded-lg bg-red-50 border border-red-200 text-xs font-semibold text-red-700">
                   {error}
@@ -71,8 +71,12 @@ export function AdminLogin({ onSuccess, onNavigateHome }: AdminLoginProps) {
                   <User className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
                   <input
                     id="admin-username"
+                    name="pes_admin_user"
                     type="text"
                     required
+                    autoComplete="off"
+                    readOnly
+                    onFocus={(e) => e.currentTarget.removeAttribute('readonly')}
                     value={username}
                     onChange={(e) => setUsername(e.target.value)}
                     placeholder="Enter username"
@@ -92,8 +96,12 @@ export function AdminLogin({ onSuccess, onNavigateHome }: AdminLoginProps) {
                   <Lock className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
                   <input
                     id="admin-password"
+                    name="pes_admin_pass"
                     type={showPassword ? 'text' : 'password'}
                     required
+                    autoComplete="new-password"
+                    readOnly
+                    onFocus={(e) => e.currentTarget.removeAttribute('readonly')}
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     placeholder="Enter password"
