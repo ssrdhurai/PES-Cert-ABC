@@ -97,7 +97,7 @@ export function CadetLogin({ onSuccess, onNavigateAdmin }: CadetLoginProps) {
             </button>
           </div>
 
-          <form onSubmit={(e) => void handleSubmit(e)} className="p-6 space-y-4">
+          <form onSubmit={(e) => void handleSubmit(e)} autoComplete="off" className="p-6 space-y-4">
             {error && (
               <div className="p-3 rounded-lg bg-red-50 border border-red-200 text-xs font-semibold text-red-700">
                 {error}
@@ -117,11 +117,15 @@ export function CadetLogin({ onSuccess, onNavigateAdmin }: CadetLoginProps) {
                     <User className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
                     <input
                       id="cadet-name"
+                      name="pes_cadet_name"
                       type="text"
                       required
+                      autoComplete="off"
+                      readOnly
+                      onFocus={(e) => e.currentTarget.removeAttribute('readonly')}
                       value={name}
                       onChange={(e) => setName(e.target.value)}
-                      placeholder="e.g., Cdt. Arjun Reddy"
+                      placeholder="Enter Cadet Name"
                       className="w-full pl-9 pr-3 py-2.5 text-sm bg-slate-50 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#1A237E] focus:bg-white"
                     />
                   </div>
@@ -138,11 +142,15 @@ export function CadetLogin({ onSuccess, onNavigateAdmin }: CadetLoginProps) {
                     <GraduationCap className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
                     <input
                       id="cadet-institute"
+                      name="pes_cadet_institute"
                       type="text"
                       required
+                      autoComplete="off"
+                      readOnly
+                      onFocus={(e) => e.currentTarget.removeAttribute('readonly')}
                       value={instituteName}
                       onChange={(e) => setInstituteName(e.target.value)}
-                      placeholder="e.g., Kakatiya University, Warangal"
+                      placeholder="Enter Institute Name"
                       className="w-full pl-9 pr-3 py-2.5 text-sm bg-slate-50 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#1A237E] focus:bg-white"
                     />
                   </div>
@@ -161,11 +169,15 @@ export function CadetLogin({ onSuccess, onNavigateAdmin }: CadetLoginProps) {
                 <BadgeCheck className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
                 <input
                   id="cadet-regt"
+                  name="pes_cadet_regt"
                   type="text"
                   required
+                  autoComplete="off"
+                  readOnly
+                  onFocus={(e) => e.currentTarget.removeAttribute('readonly')}
                   value={regtNo}
                   onChange={(e) => setRegtNo(e.target.value.toUpperCase())}
-                  placeholder="e.g., TS2026SDA1001"
+                  placeholder="Enter Regimental No. / Cadet ID"
                   className="w-full pl-9 pr-3 py-2.5 text-sm font-mono-nums uppercase bg-slate-50 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#1A237E] focus:bg-white"
                 />
               </div>
@@ -183,7 +195,9 @@ export function CadetLogin({ onSuccess, onNavigateAdmin }: CadetLoginProps) {
                   <Building2 className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
                   <input
                     id="cadet-unit"
+                    name="pes_cadet_unit"
                     type="text"
+                    autoComplete="off"
                     value={unit}
                     onChange={(e) => setUnit(e.target.value)}
                     placeholder="10 Telangana Bn NCC"
@@ -204,12 +218,16 @@ export function CadetLogin({ onSuccess, onNavigateAdmin }: CadetLoginProps) {
                 <Lock className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
                 <input
                   id="cadet-pin"
+                  name="pes_cadet_pin"
                   type={showPin ? 'text' : 'password'}
                   required
                   minLength={4}
+                  autoComplete="new-password"
+                  readOnly
+                  onFocus={(e) => e.currentTarget.removeAttribute('readonly')}
                   value={pin}
                   onChange={(e) => setPin(e.target.value)}
-                  placeholder="Enter 4+ digit PIN"
+                  placeholder="XXXXXXXX"
                   className="w-full pl-9 pr-10 py-2.5 text-sm bg-slate-50 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#1A237E] focus:bg-white"
                 />
                 <button
