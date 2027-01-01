@@ -10,48 +10,52 @@ class Command(BaseCommand):
     help = "Idempotently seed PES MCQs from public/data/questions.json, plus demo Admin and Cadet accounts."
 
     def handle(self, *args, **options):
-        # 1. Seed Questions (only on initial empty DB so live online edits/deletions are preserved)
-        if Question.objects.exists():
+        # 1. Seed / Sync Questions from public/data/questions.json
+        candidates = [
+            Path(__file__).resolve().parents[4] / "public" / "data" / "questions.json",
+            Path(__file__).resolve().parents[3] / "public" / "data" / "questions.json",
+        ]
+        json_path = next((p for p in candidates if p.exists()), None)
+        if not json_path:
+            self.stderr.write(self.style.ERROR("Could not locate public/data/questions.json"))
+            return
+
+        with open(json_path, "r", encoding="utf-8") as f:
+            raw_questions = json.load(f)
+
+        current_count = Question.objects.count()
+        if current_count >= len(raw_questions):
             self.stdout.write(
                 self.style.SUCCESS(
-                    f"Questions already present ({Question.objects.count()}); skipping JSON seed to preserve live edits."
+                    f"Questions already present ({current_count}); skipping JSON seed to preserve live edits."
                 )
             )
         else:
-            candidates = [
-                Path(__file__).resolve().parents[4] / "public" / "data" / "questions.json",
-                Path(__file__).resolve().parents[3] / "public" / "data" / "questions.json",
-            ]
-            json_path = next((p for p in candidates if p.exists()), None)
-            if not json_path:
-                self.stderr.write(self.style.ERROR("Could not locate public/data/questions.json"))
-                return
-
-            with open(json_path, "r", encoding="utf-8") as f:
-                raw_questions = json.load(f)
-
-            to_create = [
-                Question(
+            created_cnt = 0
+            updated_cnt = 0
+            for item in raw_questions:
+                _, created = Question.objects.update_or_create(
                     question_code=item["id"],
-                    category=item["category"],
-                    subject=item["subject"],
-                    chapter=item["chapter"],
-                    question_text=item["question"],
-                    options=item["options"],
-                    correct_index=item["correctIndex"],
-                    correct_answer=item["correctAnswerText"],
-                    explanation=item["explanation"],
-                    source_page=item.get("sourcePage"),
+                    defaults={
+                        "category": item["category"],
+                        "subject": item["subject"],
+                        "chapter": item["chapter"],
+                        "question_text": item["question"],
+                        "options": item["options"],
+                        "correct_index": item["correctIndex"],
+                        "correct_answer": item["correctAnswerText"],
+                        "explanation": item["explanation"],
+                        "source_page": item.get("sourcePage"),
+                    },
                 )
-                for item in raw_questions
-            ]
-
-            if to_create:
-                Question.objects.bulk_create(to_create, batch_size=500)
+                if created:
+                    created_cnt += 1
+                else:
+                    updated_cnt += 1
 
             self.stdout.write(
                 self.style.SUCCESS(
-                    f"Questions seeded: {len(to_create)} created (total {Question.objects.count()})."
+                    f"Questions synced: {created_cnt} created, {updated_cnt} updated (total {Question.objects.count()})."
                 )
             )
 
